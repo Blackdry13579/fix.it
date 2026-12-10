@@ -1,0 +1,17 @@
+digraph system {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.14", nodesep="0.45", ranksep="0.42", fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, penwidth=1.1, color="#0B0B0C", fillcolor="#FFFFFF", margin="0.16,0.10"];
+  edge  [fontname="DejaVu Sans", fontsize=9.5, color="#4B4B52", arrowsize=0.7];
+
+  app  [label="Application Flutter\nAndroid · iOS · Web\ngo_router · BLoC · Dio", fillcolor="#FFC400"];
+  mock [label="Mode démo\nMockApiAdapter\nmêmes règles métier", fillcolor="#FFF3C4", style="rounded,filled,dashed"];
+  caddy [label="Caddy\nTLS · reverse proxy", fillcolor="#F6F6F4"];
+  api  [label="API Node.js 24 — Express 5\n/api/v1 · JWT · Zod · rôles · DTO\nfeatures/auth · tickets · places · categories\ntechnicians · notifications · stats", fillcolor="#FFFFFF"];
+  mongo [label="MongoDB 7\nvolume persistant\nindex · unicité · collation FR", shape=cylinder, fillcolor="#F6F6F4"];
+
+  { rank=same; app; mock; }
+  app -> caddy [label="HTTPS · JSON\nBearer access"];
+  app -> mock [style=dashed, label="USE_MOCK=true"];
+  caddy -> api [label="/api/v1"];
+  api -> mongo [label="Mongoose", dir=both];
+}

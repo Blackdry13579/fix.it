@@ -1,0 +1,26 @@
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div class="logo"><i><svg class="ic"><use href="#i-wrench"/></svg></i> FixIt</div>
+    <div class="rolebar" id="rolebar"></div>
+    <div><h6>Se connecter avec un compte de test</h6><div class="rolebtns" id="rolebtns"></div></div>
+    <div><h6>Pages de ce rôle</h6><div class="jump" id="jump"></div></div>
+    <div><h6>Avant la connexion</h6><div class="jump" id="jumpAuth"></div></div>
+    <div><h6>Tester les états des listes</h6><div class="rolebar2" id="sidetests"><button data-st="loading">Chargement</button><button data-st="empty">Vide</button><button data-st="error">Erreur</button><button data-st="normal">Normal</button></div></div>
+    <div class="note">Tout est cliquable. Les données sont inventées mais elles bougent : si le responsable affecte une panne, le technicien la voit et reçoit une notification. Mot de passe de tous les comptes : <b>motdepasse</b>.</div>
+    <button class="reset" id="reset">Remettre les données à zéro</button>
+  </aside>
+  <main class="main">
+    <div class="phone" id="phone">
+      <div class="sbwrap"><div class="sb" id="sb"><span>09:41</span><div class="notch"></div><div class="r"><svg class="ic sm"><use href="#i-wifi"/></svg><span>100%</span></div></div></div>
+      <div id="view"></div>
+      <button id="fab" data-go="r-new" aria-label="Créer un signalement"><svg class="ic"><use href="#i-plus"/></svg></button>
+      <nav class="tabbar hide" id="tabbar" aria-label="Navigation principale"></nav>
+      <div id="layer"></div>
+    </div>
+    <article class="guide" id="guide"></article>
+  </main>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sprite"></defs></svg>

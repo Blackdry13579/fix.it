@@ -1,0 +1,6 @@
+# Copier vers key.properties et renseigner les valeurs localement.
+# storeFile peut être un chemin absolu vers la clé de signature de l'équipe.
+storeFile=/chemin/vers/cle-de-release.jks
+storePassword=à-remplacer
+keyAlias=à-remplacer
+keyPassword=à-remplacer
