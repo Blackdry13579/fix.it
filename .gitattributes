@@ -1,0 +1,2 @@
+# Les scripts Windows sont normalisés dans Git et extraits en CRLF.
+*.bat text eol=crlf

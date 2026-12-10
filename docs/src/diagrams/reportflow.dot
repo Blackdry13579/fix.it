@@ -1,0 +1,18 @@
+digraph reportflow {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.10", nodesep="0.28", ranksep="0.36", fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9.5, penwidth=1, color="#0B0B0C", fillcolor="#FFFFFF", margin="0.13,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4B4B52", arrowsize=0.62];
+
+  s1 [label="Étape 1 — Lieu\nplaceId · geoStatus", fillcolor="#FFF3C4"];
+  s2 [label="Étape 2 — Détails\ncategoryId · title\ninvalidField", fillcolor="#FFF3C4"];
+  s3 [label="Étape 3 — Vérification\nduplicate · checking\nignoreDuplicate", fillcolor="#FFC400"];
+  done [label="created ≠ null\nsuccès", fillcolor="#E8F5EC"];
+  plus [label="plusOneTicketId\nouvre la panne", fillcolor="#F6F6F4"];
+
+  s1 -> s2 [label="Next"];
+  s2 -> s3 [label="Next + FindDuplicates"];
+  s3 -> done [label="Submitted"];
+  s3 -> plus [label="PlusOne"];
+  s2 -> s1 [label="Back", style=dashed];
+  s3 -> s2 [label="Back", style=dashed];
+}

@@ -1,0 +1,13 @@
+# À remplacer absolument : api.exemple.com est un placeholder.
+# Mettre votre vrai domaine (avec une DNS A/AAAA pointant vers ce serveur).
+# Caddy obtient et renouvelle automatiquement le certificat Let's Encrypt :
+# les ports TCP 80 et 443 doivent être ouverts.
+
+api.exemple.com {
+    reverse_proxy api:3000
+}
+
+# Test local sans HTTPS et sans DNS : décommenter ce bloc et commenter le bloc du domaine.
+# http://localhost {
+#     reverse_proxy api:3000
+# }

@@ -1,0 +1,18 @@
+digraph lifecycle {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.10", nodesep="0.35", ranksep="0.40", fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10.5, penwidth=1, color="#0B0B0C", fillcolor="#FFFFFF", margin="0.17,0.09"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#4B4B52", arrowsize=0.68];
+
+  nouveau  [label="Nouveau\nnew", fillcolor="#F6F6F4"];
+  affecte  [label="Affecté\nassigned", fillcolor="#FFF3C4"];
+  encours  [label="En cours\nin_progress", fillcolor="#FFC400"];
+  cloture  [label="Clôturé\nclosed", fillcolor="#E8F5EC"];
+  block    [label="Blocage\n(champ, pas un état)", shape=note, fillcolor="#FFFFFF", style="filled"];
+
+  nouveau -> affecte [label="affecter"];
+  affecte -> encours [label="démarrer"];
+  encours -> cloture [label="clôturer + note"];
+  affecte -> affecte [label="réaffecter"];
+  encours -> block [label="bloquer", style=dashed];
+  block -> encours [label="lever", style=dashed];
+}

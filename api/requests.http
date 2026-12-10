@@ -1,0 +1,55 @@
+# Exemples manuels pour REST Client (VS Code). Rien ne s'exécute automatiquement.
+# Ne pas placer ici de vrais mots de passe, jetons de longue durée ou secrets Cloudinary.
+# Pour la démo locale, lancer l'API puis remplacer les champs ci-dessous localement.
+@baseUrl = http://127.0.0.1:3000/api/v1
+@email = REMPLACER_PAR_EMAIL_DEMO
+@password = REMPLACER_PAR_MOT_DE_PASSE_DEMO
+@accessToken = REMPLACER_PAR_JETON_ACCES
+@ticketId = REMPLACER_PAR_ID_TICKET_VISIBLE
+@placeId = REMPLACER_PAR_ID_LIEU
+@categoryId = REMPLACER_PAR_ID_CATEGORIE
+
+### Vérification de santé (publique)
+GET {{baseUrl}}/health
+
+### Connexion manuelle — le jeton est renvoyé dans data.accessToken
+# Sélectionner explicitement « Send Request » ; ne pas publier la réponse.
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Profil de la personne connectée
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Liste des signalements visibles selon le rôle
+GET {{baseUrl}}/tickets?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### Détail d'un ticket visible
+GET {{baseUrl}}/tickets/{{ticketId}}
+Authorization: Bearer {{accessToken}}
+
+### Recherche de doublons publics par lieu et catégorie
+GET {{baseUrl}}/tickets/duplicates?placeId={{placeId}}&categoryId={{categoryId}}&page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### Lieux
+GET {{baseUrl}}/places?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### Catégories
+GET {{baseUrl}}/categories?page=1&limit=20
+Authorization: Bearer {{accessToken}}
+
+### Statistiques — nécessite un compte responsable
+GET {{baseUrl}}/stats?days=7
+Authorization: Bearer {{accessToken}}
+
+### Notifications de la personne connectée
+GET {{baseUrl}}/notifications?page=1&limit=20
+Authorization: Bearer {{accessToken}}
