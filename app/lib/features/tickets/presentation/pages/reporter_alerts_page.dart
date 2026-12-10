@@ -190,9 +190,7 @@ class _ReporterAlertsPageState extends State<ReporterAlertsPage> {
                           child: const SizedBox(
                             width: 44,
                             height: 44,
-                            child: Center(
-                              child: FixitFilterIcon(size: 27),
-                            ),
+                            child: Center(child: FixitFilterIcon(size: 27)),
                           ),
                         ),
                       ],
