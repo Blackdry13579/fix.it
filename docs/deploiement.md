@@ -1,5 +1,69 @@
 # Déploiement en production (MongoDB persistante + HTTPS)
 
+Deux options sont documentées :
+
+- **Option A — Render + MongoDB Atlas** (recommandée) : hébergement géré, HTTPS automatique, aucune machine à administrer. C'est la configuration utilisée pour la remise.
+- **Option B — VPS + Docker Compose + Caddy** : tout est auto-hébergé, utile lorsqu'un serveur et un domaine sont déjà disponibles.
+
+## Option A — Render + MongoDB Atlas
+
+### A1. Base de données : MongoDB Atlas
+
+1. Créer un cluster gratuit (M0) dans la région la plus proche de l'hébergeur (Francfort pour Render).
+2. *Database Access* → créer un utilisateur dédié, par exemple `fixit-api`, avec un mot de passe long et aléatoire.
+3. *Network Access* → autoriser `0.0.0.0/0`. Les adresses de sortie de Render sont dynamiques sur l'offre gratuite ; la protection repose alors sur le mot de passe et les rôles de la base.
+4. Récupérer la chaîne de connexion `mongodb+srv://...` et ajouter le nom de la base : `/fixit?retryWrites=true&w=majority`.
+
+### A2. API : Render
+
+Le fichier `render.yaml` à la racine décrit le service. Deux manières de l'utiliser :
+
+- *New → Blueprint*, choisir le dépôt : Render lit `render.yaml` ;
+- ou *New → Web Service*, choisir le dépôt, `Root Directory = api`, `Runtime = Docker`, `Health Check Path = /health`.
+
+Variables à renseigner dans le tableau de bord (jamais dans le dépôt) :
+
+| Variable | Valeur |
+|---|---|
+| `MONGODB_URI` | chaîne Atlas de l'étape A1 |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | identifiants Cloudinary |
+| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | premier administrateur (facultatif) |
+
+`JWT_ACCESS_SECRET` et `JWT_REFRESH_SECRET` sont générés par Render (`generateValue`). `UPLOADS_ENABLED=false` est normal : les photos sont envoyées directement à Cloudinary, signées par l'API.
+
+En production, l'application active `trust proxy` : derrière le proxy de l'hébergeur, `req.ip` redevient l'adresse du client et le rate limit de `/auth` ne mélange plus tous les utilisateurs.
+
+### A3. Données de démonstration
+
+Le seed s'exécute depuis le poste de développement, en pointant vers Atlas :
+
+```bash
+cd api
+MONGODB_URI='mongodb+srv://.../fixit?retryWrites=true&w=majority' npm run seed
+```
+
+Les comptes créés utilisent le mot de passe `motdepasse` (voir `api/src/scripts/seed.ts`). Ne pas lancer ce seed sur une base réelle.
+
+### A4. Vérification
+
+```bash
+curl -i https://<service>.onrender.com/health
+curl -i https://<service>.onrender.com/api/v1/health
+```
+
+Réponse attendue : `{"data":{"status":"ok"}}`. L'offre gratuite met le service en veille après une période d'inactivité : le premier appel peut prendre plusieurs dizaines de secondes.
+
+### A5. Brancher l'application
+
+```bash
+cd app
+flutter build apk --release \
+  --dart-define=USE_MOCK=false \
+  --dart-define=API_BASE_URL=https://<service>.onrender.com/api/v1
+```
+
+## Option B — VPS + Docker Compose + Caddy
+
 Cette procédure déploie les 3 services définis dans `docker-compose.yml` à la racine du projet :
 
 | Service | Rôle | Données |
