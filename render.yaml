@@ -1,0 +1,40 @@
+# Blueprint Render pour l'API FixIt.
+# Documentation : https://render.com/docs/blueprint-spec
+#
+# Les valeurs `sync: false` sont saisies une seule fois dans le tableau de bord
+# Render : elles ne sont jamais versionnées. Les secrets JWT sont générés par
+# Render lui-même au premier déploiement.
+services:
+  - type: web
+    name: fixit-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Chaîne de connexion MongoDB Atlas (mongodb+srv://...).
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Photos : signature Cloudinary, aucun stockage local n'est nécessaire.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: UPLOADS_ENABLED
+        value: "false"
+      # Crée le premier administrateur au démarrage si aucun n'existe.
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

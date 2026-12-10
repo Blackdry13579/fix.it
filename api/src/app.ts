@@ -19,6 +19,13 @@ import { techniciansRouter } from './features/technicians/technicians.routes.js'
 export function createApp() {
   const app = express();
 
+  // En production l'API tourne derrière le proxy de l'hébergeur (Render, Caddy).
+  // Sans `trust proxy`, `req.ip` vaut l'IP du proxy : le rate limit de /auth
+  // serait alors partagé par tous les utilisateurs et les logs seraient faux.
+  if (env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
+
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') ?? true, exposedHeaders: ['X-Page', 'X-Total-Count'] }));
