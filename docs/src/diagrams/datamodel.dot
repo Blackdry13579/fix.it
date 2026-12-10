@@ -1,0 +1,20 @@
+digraph data {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.14", nodesep="0.42", ranksep="0.38", fontname="DejaVu Sans"];
+  node  [shape=record, style="rounded,filled", fontname="DejaVu Sans", fontsize=9.5, penwidth=1, color="#0B0B0C", fillcolor="#FFFFFF"];
+  edge  [fontname="DejaVu Sans", fontsize=8.5, color="#4B4B52", arrowsize=0.62];
+
+  User [label="{User|_id · name · email (unique)\lpasswordHash (select:false)\lrole · specialties[] · since\lrefreshTokens[\{hash, expiresAt\}]\l}", fillcolor="#FFF3C4"];
+  Ticket [label="{Ticket|_id · number (unique) → code FX-n\ltitle · description · priority · status\lisPublic · duplicateCount · lat/lng\lhasPhoto · closedAt · log[] · comments[]\lblock\{reason, note, thread[]\}\l}", fillcolor="#FFC400"];
+  Place [label="{Place|_id · name (unique, collation fr)\lkind · latitude · longitude\lrooms[\{_id, name, kind\}] (embarqué)\l}"];
+  Category [label="{Category|_id · name (unique, collation fr)\licon · art · isOther · order\l}"];
+  Notification [label="{Notification|_id · icon · text · unread · createdAt\luser (ref) · ticket (ref)\l}", fillcolor="#F6F6F4"];
+
+  User -> Ticket [label="reporter 1 → 0..*"];
+  User -> Ticket [label="technician 0..1 → 0..*", style=dashed];
+  Place -> Ticket [label="1 → 0..*"];
+  Category -> Ticket [label="1 → 0..*"];
+  { rank=same; Place; Category; }
+  User -> Notification [label="1 → 0..*"];
+  Ticket -> Notification [label="0..1 → 0..*", style=dashed];
+  { rank=same; Ticket; Notification; }
+}

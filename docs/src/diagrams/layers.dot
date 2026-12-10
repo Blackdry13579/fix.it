@@ -1,0 +1,41 @@
+digraph layers {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.12", nodesep="0.25", ranksep="0.34", fontname="DejaVu Sans", newrank=true];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1, color="#0B0B0C", fillcolor="#FFFFFF", margin="0.13,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#4B4B52", arrowsize=0.65];
+
+  subgraph cluster_pres {
+    label="presentation"; fontsize=9.5; fontcolor="#6B6B72"; color="#FFC400"; style="rounded"; penwidth=1.4;
+    page [label="Page\nReportPage", fillcolor="#FFF3C4"];
+    bloc [label="Bloc\nReportBloc", fillcolor="#FFC400"];
+    widget [label="Widgets\nFxField · FxChip", fillcolor="#FFF3C4"];
+    { rank=same; page; bloc; widget; }
+  }
+  subgraph cluster_dom {
+    label="domain — aucune dépendance Flutter"; fontsize=9.5; fontcolor="#6B6B72"; color="#D9D9D9"; style="rounded";
+    uc [label="UseCase\nCreateTicket"];
+    repo [label="Repository\n(contrat abstrait)", style="rounded,filled,dashed"];
+    { rank=same; uc; repo; }
+  }
+  subgraph cluster_data {
+    label="data"; fontsize=9.5; fontcolor="#6B6B72"; color="#D9D9D9"; style="rounded";
+    impl [label="RepositoryImpl"];
+    ds [label="DataSource\nDio"];
+    model [label="Modèle JSON\nTicketModel"];
+    { rank=same; impl; ds; model; }
+  }
+  subgraph cluster_core {
+    label="core"; fontsize=9.5; fontcolor="#6B6B72"; color="#D9D9D9"; style="rounded";
+    dio [label="Dio + AuthInterceptor\nResult / Failure", fillcolor="#F6F6F4"];
+  }
+  api [label="API /api/v1", shape=cylinder, fillcolor="#0B0B0C", fontcolor="#FFFFFF"];
+
+  page -> bloc [label="événement"];
+  bloc -> widget [style=dotted, label="état"];
+  bloc -> uc [label="appelle"];
+  uc -> repo;
+  repo -> impl [style=dashed, label="implémente"];
+  impl -> ds;
+  impl -> model [style=dotted];
+  ds -> dio;
+  dio -> api [label="HTTP"];
+}

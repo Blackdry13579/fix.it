@@ -1,0 +1,48 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+/// Fait trembler son enfant à chaque fois que [trigger] change (champ invalide).
+class Shake extends StatefulWidget {
+  const Shake({super.key, required this.trigger, required this.child});
+
+  final int trigger;
+  final Widget child;
+
+  @override
+  State<Shake> createState() => _ShakeState();
+}
+
+class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 400),
+  );
+
+  @override
+  void didUpdateWidget(covariant Shake old) {
+    super.didUpdateWidget(old);
+    if (old.trigger != widget.trigger) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          math.sin(_c.value * math.pi * 6) * 6 * (1 - _c.value),
+          0,
+        ),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}

@@ -1,0 +1,117 @@
+# Configuration locale et secrets
+README_COMPTES_LOCAUX.md
+.env
+.env.*
+!.env.example
+!.env.production.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.mobileprovision
+*.keystore
+*.jks
+client_secret*.json
+service-account*.json
+serviceAccountKey.json
+firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+credentials.json
+token.json
+.aws/
+.gcloud/
+key.properties
+local.properties
+
+# Dépendances
+node_modules/
+**/node_modules/
+
+# Build et fichiers générés de l'API
+api/dist/
+api/coverage/
+api/uploads/
+coverage/
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+*.apk
+*.aab
+*.ipa
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/.idea/
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.idea/
+*.iml
+
+# Android
+app/android/.gradle/
+app/android/captures/
+app/android/.cxx/
+app/android/local.properties
+app/android/app/*.jks
+app/android/app/*.keystore
+app/android/key.properties
+
+# iOS / macOS
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/ephemeral/
+app/ios/DerivedData/
+app/ios/Runner/GeneratedPluginRegistrant.*
+**/DerivedData/
+**/Pods/
+**/.symlinks/
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pbxuser
+*.perspectivev3
+xcuserdata/
+
+# Logs, caches et bases locales
+*.log
+*.har
+*.bak
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.vite/
+.vitest-cache/
+.cache/
+.tmp/
+tmp/
+*.sqlite
+*.sqlite3
+*.db
+
+# Docker et données locales
+docker-compose.override.yml
+mongo-data/
+volumes/
+
+
+# La configuration GitHub dans .github/ reste versionnée.
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.history/
+*.swp
+*.swo
+*~
