@@ -24,6 +24,10 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Version épinglée : la CI doit utiliser le même SDK que le poste de
+          # développement, sinon des dépréciations introduites par une stable
+          # plus récente font échouer `flutter analyze`.
+          flutter-version: '3.41.4'
           channel: stable
           cache: true
 
