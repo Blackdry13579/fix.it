@@ -13,7 +13,7 @@ Une application de suivi des pannes du campus, pensée pour relier les personnes
 ![MongoDB](https://img.shields.io/badge/Base%20de%20donn%C3%A9es-MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 ![Cloudinary](https://img.shields.io/badge/Photos-Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
 
-[Découvrir les rôles](#-quatre-rôles-un-même-parcours) · [Démarrer](#-démarrage-local) · [API](#référence-de-lapi) · [Suivi du projet](README_SUIVI.md)
+[Aperçu](#-aperçu-de-lapplication) · [Fonctionnement](#-comment-ça-marche) · [Les rôles](#-quatre-rôles-un-même-parcours) · [Démarrer](#-démarrage-local) · [API](#référence-de-lapi)
 
 </div>
 
@@ -22,6 +22,39 @@ Une application de suivi des pannes du campus, pensée pour relier les personnes
 ## ✨ Le projet en bref
 
 FixIt permet de signaler une panne, de suivre son évolution et d'organiser les interventions. L'application mobile Flutter communique avec une API Express et MongoDB ; les photos sont stockées sur Cloudinary lorsque ce service est configuré. Les écrans s'appuient sur les maquettes HTML du projet.
+
+## 📱 Aperçu de l’application
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/11-flutter-demandeur.png" width="210" alt="Aperçu de la liste des signalements dans FixIt"><br><strong>Suivre les signalements</strong></td>
+    <td align="center"><img src="docs/screenshots/12-flutter-technicien.png" width="210" alt="Aperçu des interventions du technicien dans FixIt"><br><strong>Intervenir</strong></td>
+    <td align="center"><img src="docs/screenshots/13-flutter-responsable.png" width="210" alt="Aperçu du tableau de bord responsable dans FixIt"><br><strong>Organiser la maintenance</strong></td>
+  </tr>
+</table>
+
+> Ces captures illustrent une **version antérieure** de l’application Flutter, avec des données de démonstration. Certaines interfaces et la navigation ont évolué depuis ; des captures actuelles restent à réaliser.
+
+## 🔄 Comment ça marche
+
+**1. Signaler** — Une personne décrit une panne, ajoute une photo et indique son emplacement.
+
+**2. Affecter** — Un responsable consulte le signalement et l’attribue à un technicien.
+
+**3. Intervenir** — Le technicien démarre l’intervention, peut signaler un blocage et indique ce qui a été fait avant de clôturer.
+
+**4. Suivre** — Le demandeur consulte l’avancement ; le responsable suit l’activité et les statistiques.
+
+## ✨ Les fonctionnalités principales
+
+- **Signalements** avec photo, localisation et recherche de problèmes similaires.
+- **Suivi des interventions**, échanges et historique des statuts selon les droits de chaque rôle.
+- **Gestion du campus** : bâtiments, salles, catégories et équipes.
+- **Tableau de bord** et statistiques pour les responsables.
+
+Les notifications présentées dans l’application sont des notifications internes : les notifications système et push ne sont pas encore prises en charge.
+
+---
 
 ## 👥 Quatre rôles, un même parcours
 
@@ -126,7 +159,7 @@ L'APK est généré dans `app/build/app/outputs/flutter-apk/app-release.apk`. Sa
 ## 📚 Documentation et points à finaliser
 
 - [Fonctionnalités](docs/fonctionnalites.md) · [Rôles et règles](docs/roles-et-regles.md) · [Contrat API](docs/contrat-api.md)
-- [Architecture](docs/architecture.md) · [Mobile](docs/mobile.md) · [Déploiement](docs/deploiement.md) · [Design system](docs/design-system.md)
+- [Composition des écrans](docs/ecrans.md) · [Architecture](docs/architecture.md) · [Mobile](docs/mobile.md) · [Déploiement](docs/deploiement.md) · [Design system](docs/design-system.md)
 - [Suivi des corrections et validations](README_SUIVI.md) · [Exemples de requêtes API](api/requests.http)
 
 Les brouillons de conception, rapport et diapositives dans `docs/` restent à compléter et à valider en équipe. La vérification sur téléphone, l'API HTTPS déployée, la CI hébergée et les preuves de livraison restent à confirmer. La limite de charge des techniciens est protégée dans une seule instance de l'API ; plusieurs instances nécessitent une coordination en base. Le stockage Cloudinary doit être disponible lors de la création d'un ticket pour vérifier ses photos.
@@ -134,6 +167,10 @@ Les brouillons de conception, rapport et diapositives dans `docs/` restent à co
 ---
 
 ## Référence de l’API
+
+<details>
+<summary>Afficher les routes et leurs permissions</summary>
+
 
 Le préfixe est `/api/v1`, sauf pour `GET /health`. Les routes marquées « connecté » exigent un jeton `Authorization: Bearer <jeton>`. D = demandeur (`reporter`), T = technicien (`technician`), M = responsable (`manager`), A = administrateur (`admin`). Une lecture ou une action sur un ticket reste soumise aux règles de visibilité et d’affectation, même lorsque le rôle est autorisé.
 
@@ -191,3 +228,5 @@ Les listes utilisent `page` et `limit` (défaut : 1 et 50 ; limite maximale : 10
 Le réglage des notifications est conservé par compte. Lorsqu'il est désactivé, aucune nouvelle notification interne n'est créée pour ce compte ; les anciennes restent consultables. Les notifications système et push ne sont pas encore prises en charge.
 
 Le fichier [api/requests.http](api/requests.http) contient des exemples manuels pour l’extension REST Client de VS Code. Aucun exemple n’est lancé automatiquement ; les identifiants et jetons doivent être saisis par la personne qui teste. Les parcours complets avec photos et les statuts d’erreur des cas limites restent à valider sur une instance configurée.
+
+</details>
