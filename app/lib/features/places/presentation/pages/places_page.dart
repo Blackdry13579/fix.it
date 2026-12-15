@@ -66,7 +66,7 @@ class _PlacesPageState extends State<PlacesPage> {
                   if (q.isEmpty || p.name.toLowerCase().contains(q)) p,
               ];
               return PageColumn(
-                max: 1100,
+                max: 1200,
                 children: [
                   const ManagementTopBar(title: 'Bâtiments et salles'),
                   const SizedBox(height: 14),

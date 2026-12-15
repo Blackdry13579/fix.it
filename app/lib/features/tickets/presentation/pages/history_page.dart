@@ -19,7 +19,7 @@ class HistoryPage extends StatelessWidget {
             final mine = newestFirst(s.items.where((t) => t.isOwn));
             final done = mine.where((t) => t.isClosed).length;
             return PageColumn(
-              max: 760,
+              max: 720,
               children: [
                 const FxTopBar(title: 'Mon historique'),
                 KpiRow(

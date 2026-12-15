@@ -45,7 +45,7 @@ class _TechniciansPageState extends State<TechniciansPage> {
                 if (q.isEmpty || t.name.toLowerCase().contains(q)) t,
             ];
             return PageColumn(
-              max: 1100,
+              max: 1200,
               children: [
                 const ManagementTopBar(title: 'Techniciens'),
                 const SizedBox(height: 14),

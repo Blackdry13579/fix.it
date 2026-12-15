@@ -6,37 +6,38 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/notifications/presentation/widgets/notification_bell.dart';
 import '../../features/profile/presentation/cubit/settings_cubit.dart';
+import '../responsive/responsive.dart';
 import '../theme/app_text.dart';
 import '../icons/management_icons.dart';
+import 'app_sidebar.dart';
 import 'app_shell.dart';
 import 'manager_navigation_bar.dart';
+import 'responsive_scaffold.dart';
 
-/// Cadre des pages secondaires de gestion, avec navigation et menu persistants.
-class ManagementFrame extends StatefulWidget {
+/// Cadre des pages secondaires de gestion : même barre latérale que le reste de
+/// l'application à partir de 700 px, barre du bas et tiroir en dessous.
+class ManagementFrame extends StatelessWidget {
   const ManagementFrame({super.key, required this.child});
   final Widget child;
-  @override
-  State<ManagementFrame> createState() => _ManagementFrameState();
-}
 
-class _ManagementFrameState extends State<ManagementFrame> {
-  final _key = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthBloc>().state;
     if (auth is! AuthLoggedIn || !auth.user.canManageTickets) {
-      return widget.child;
+      return child;
     }
     final t = context.watch<SettingsCubit>().state.t;
+    final location = GoRouterState.of(context).uri.path;
     return _ManagementScope(
       openDrawer: () => showManagementDrawer(context, auth.user),
-      child: Scaffold(
-        key: _key,
-        drawerEnableOpenDragGesture: false,
-        drawerScrimColor: Colors.black.withValues(alpha: .45),
-        drawer: ManagementDrawer(user: auth.user),
-        body: widget.child,
-        bottomNavigationBar: ValueListenableBuilder<int>(
+      child: ResponsiveScaffold(
+        user: auth.user,
+        location: location,
+        tabs: roleTabs(auth.user.role, t),
+        onSelectTab: (tab) => context.go(tab.route),
+        body: child,
+        mobileDrawer: ManagementDrawer(user: auth.user),
+        mobileBottomBar: ValueListenableBuilder<int>(
           valueListenable: managementNavigationIndex,
           builder: (context, selected, _) => ManagerNavigationBar(
             selected: selected.clamp(0, 3),
@@ -140,13 +141,15 @@ class ManagementTopBar extends StatelessWidget {
           ),
         ),
         const NotificationBell(lucide: true),
-        IconButton(
-          tooltip: 'Menu',
-          onPressed: () => context
-              .dependOnInheritedWidgetOfExactType<_ManagementScope>()
-              ?.openDrawer(),
-          icon: const FixitMenuIcon(size: 24),
-        ),
+        // Le menu burger disparaît avec la barre latérale.
+        if (!context.isWide)
+          IconButton(
+            tooltip: 'Menu',
+            onPressed: () => context
+                .dependOnInheritedWidgetOfExactType<_ManagementScope>()
+                ?.openDrawer(),
+            icon: const FixitMenuIcon(size: 24),
+          ),
       ],
     ),
   );

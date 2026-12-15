@@ -89,7 +89,7 @@ class _TechnicianDetailPageState extends State<TechnicianDetailPage> {
               final d = s.detail;
               if (s.detailStatus == LoadStatus.failure) {
                 return PageColumn(
-                  max: 760,
+                  max: 720,
                   children: [
                     const ManagementTopBar(title: 'Technicien'),
                     ErrorState(
@@ -103,7 +103,7 @@ class _TechnicianDetailPageState extends State<TechnicianDetailPage> {
               }
               if (d == null || d.technician.id != widget.id) {
                 return const PageColumn(
-                  max: 760,
+                  max: 720,
                   children: [
                     ManagementTopBar(title: 'Technicien'),
                     SkeletonCard(),
@@ -114,7 +114,7 @@ class _TechnicianDetailPageState extends State<TechnicianDetailPage> {
               final t = d.technician;
               final list = _tab == 0 ? d.current : d.done;
               return PageColumn(
-                max: 760,
+                max: 720,
                 children: [
                   const ManagementTopBar(title: 'Technicien'),
                   const SizedBox(height: 16),

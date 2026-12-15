@@ -107,7 +107,7 @@ class _AdminHomeView extends StatelessWidget {
     bottom: false,
     child: BlocBuilder<AdminCubit, AdminState>(
       builder: (context, state) => PageColumn(
-        max: 640,
+        max: 720,
         children: [
           const SizedBox(height: 12),
           const FixitLogo(size: 20),

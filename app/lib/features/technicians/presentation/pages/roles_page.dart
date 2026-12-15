@@ -68,7 +68,7 @@ class _RolesPageState extends State<RolesPage> {
                   if (q.isEmpty || p.name.toLowerCase().contains(q)) p,
               ];
               return PageColumn(
-                max: 1100,
+                max: 1200,
                 children: [
                   const FxTopBar(title: 'Gestion des rôles'),
                   const SubText(
