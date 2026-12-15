@@ -35,7 +35,7 @@ class TechnicianHistoryPage extends StatelessWidget {
             onRefresh: () async =>
                 context.read<TicketsBloc>().add(const TicketsRequested()),
             child: PageColumn(
-              max: 720,
+              max: 1000,
               children: [
                 const SizedBox(height: 10),
                 TitleHeader(

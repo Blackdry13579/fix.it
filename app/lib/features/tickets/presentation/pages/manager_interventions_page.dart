@@ -1,6 +1,7 @@
 import '../widgets/manager_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/fx_layout.dart';
@@ -64,6 +65,7 @@ class _ManagerInterventionsPageState extends State<ManagerInterventionsPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverColumn(
+                  max: 1100,
                   children: [
                     const SizedBox(height: 10),
                     TitleHeader(
@@ -141,8 +143,14 @@ class _ManagerInterventionsPageState extends State<ManagerInterventionsPage> {
                     else if (list.isEmpty)
                       const ManagerEmptyState()
                     else
-                      for (final ticket in list)
-                        ManagerTicketTile(ticket: ticket, intervention: true),
+                      SplitList(
+                        columns: context.listColumns,
+                        itemCount: list.length,
+                        itemBuilder: (i) => ManagerTicketTile(
+                          ticket: list[i],
+                          intervention: true,
+                        ),
+                      ),
                     const SizedBox(height: 24),
                   ],
                 ),

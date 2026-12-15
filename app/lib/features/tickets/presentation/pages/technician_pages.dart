@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../app_constants.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/fx_field.dart';
@@ -308,8 +309,12 @@ class _TechnicianJobsPageState extends State<TechnicianJobsPage> {
                         message: tr('Aucun résultat avec ces filtres.'),
                       )
                     else
-                      for (final ticket in jobs)
-                        TechnicianTicketTile(ticket: ticket),
+                      SplitList(
+                        columns: context.listColumns,
+                        itemCount: jobs.length,
+                        itemBuilder: (i) =>
+                            TechnicianTicketTile(ticket: jobs[i]),
+                      ),
                     const SizedBox(height: 24),
                   ],
                 ),

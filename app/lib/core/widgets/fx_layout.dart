@@ -738,3 +738,51 @@ class SliverColumn extends StatelessWidget {
     );
   }
 }
+
+/// Liste dense répartie sur une ou deux colonnes de hauteur libre.
+///
+/// Contrairement à une grille, aucune hauteur n'est imposée : chaque carte
+/// garde sa taille et rien n'est tronqué. Les éléments se lisent ligne par
+/// ligne (1 à gauche, 2 à droite, 3 à gauche...).
+class SplitList extends StatelessWidget {
+  const SplitList({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.columns = 2,
+    this.spacing = 12,
+  });
+
+  final int itemCount;
+  final Widget Function(int index) itemBuilder;
+  final int columns;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    if (columns < 2) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (var i = 0; i < itemCount; i++) itemBuilder(i)],
+      );
+    }
+    final lanes = List.generate(columns, (_) => <Widget>[]);
+    for (var i = 0; i < itemCount; i++) {
+      lanes[i % columns].add(itemBuilder(i));
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var lane = 0; lane < lanes.length; lane++) ...[
+          if (lane > 0) SizedBox(width: spacing),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: lanes[lane],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
