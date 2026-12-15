@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/auth_bloc.dart';
+import '../widgets/auth_brand_panel.dart';
 
 class AuthTopBar extends StatelessWidget {
   const AuthTopBar({
@@ -51,7 +53,22 @@ class AuthPageBody extends StatelessWidget {
   final Widget footer;
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    if (!context.isDesktop) return _form(fill: true);
+    return Row(
+      key: const ValueKey('auth-desktop-split'),
+      children: [
+        const Expanded(child: AuthBrandPanel()),
+        Expanded(
+          child: ColoredBox(color: Colors.white, child: _form(fill: false)),
+        ),
+      ],
+    );
+  }
+
+  /// [fill] = true sur téléphone/tablette : le pied est poussé en bas.
+  /// Sur ordinateur, le bloc est centré verticalement dans sa moitié.
+  Widget _form({required bool fill}) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: LayoutBuilder(
@@ -59,14 +76,17 @@ class AuthPageBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(28, 6, 28, 14),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 20).clamp(0, double.infinity),
+              minHeight: fill
+                  ? (constraints.maxHeight - 20).clamp(0, double.infinity)
+                  : 0,
             ),
             child: IntrinsicHeight(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   ...children,
-                  const Spacer(),
+                  if (fill) const Spacer() else const SizedBox(height: 28),
                   const SizedBox(height: 28),
                   footer,
                 ],

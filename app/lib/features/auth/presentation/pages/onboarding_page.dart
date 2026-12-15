@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/fixit_logo.dart';
@@ -64,6 +65,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Le téléphone et la tablette gardent la mise en page validée.
+    if (!context.isDesktop) return _phoneLayout(context);
+    return _desktopLayout(context);
+  }
+
+  Widget _phoneLayout(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -207,6 +214,167 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Ordinateur : illustration à gauche (55 %), texte et actions à droite.
+  Widget _desktopLayout(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final rightWidth = (constraints.maxWidth * .45 - 96).clamp(
+              320.0,
+              420.0,
+            );
+            return Stack(
+              key: const ValueKey('onboarding-desktop'),
+              children: [
+                PageView.builder(
+                  controller: _controller,
+                  itemCount: _slides.length,
+                  onPageChanged: (index) => setState(() => _index = index),
+                  itemBuilder: (context, index) {
+                    final (eyebrow, title, description) = _slides[index];
+                    return Row(
+                      children: [
+                        Expanded(
+                          flex: 55,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(48, 40, 24, 48),
+                            child: Container(
+                              key: ValueKey('onboarding-illustration-$index'),
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF7F7F7),
+                                borderRadius: BorderRadius.circular(36),
+                              ),
+                              padding: const EdgeInsets.all(48),
+                              child: SvgPicture.string(
+                                kOnboardingSvgs[index],
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 45,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(40, 36, 56, 190),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const FixitLogo(size: 21),
+                                const Spacer(),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 420,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        eyebrow,
+                                        style: AppText.body(
+                                          11,
+                                          weight: FontWeight.w800,
+                                          color: const Color(0xFF997400),
+                                          letterSpacing: 1.3,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        title,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 36,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.14,
+                                          letterSpacing: -1.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        description,
+                                        style: AppText.body(
+                                          15,
+                                          color: AppColors.grey,
+                                          height: 1.55,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Spacer(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                Positioned(
+                  right: 56,
+                  bottom: 48,
+                  width: rightWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        label: 'Page ${_index + 1} sur ${_slides.length}',
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < _slides.length; i++)
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                margin: const EdgeInsets.only(right: 6),
+                                width: i == _index ? 24 : 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: i == _index
+                                      ? AppColors.ink
+                                      : AppColors.line,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      FxButton(
+                        label: _index == _slides.length - 1
+                            ? 'Commencer'
+                            : 'Continuer',
+                        trailingIcon: 'arrowr',
+                        expand: true,
+                        onPressed: _next,
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: 16,
+                  right: 32,
+                  child: TextButton(
+                    onPressed: _finish,
+                    child: Text(
+                      'Passer',
+                      style: AppText.body(
+                        14,
+                        weight: FontWeight.w600,
+                        color: AppColors.grey,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
