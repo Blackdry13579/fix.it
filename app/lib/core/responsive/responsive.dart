@@ -88,6 +88,10 @@ extension ResponsiveContext on BuildContext {
   /// trop larges.
   int get gridColumns => columnsForWidth(screenWidth);
 
+  /// Colonnes des listes denses (signalements, interventions, historique) :
+  /// une seule sur téléphone, deux dès qu'il y a de la place.
+  int get listColumns => isPhone ? 1 : 2;
+
   /// Marge latérale d'une page selon la taille de la fenêtre.
   double get pageMargin {
     if (screenWidth >= Breakpoints.extendedRail) {
