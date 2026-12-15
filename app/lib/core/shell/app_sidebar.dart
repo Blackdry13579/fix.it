@@ -41,63 +41,64 @@ class NavEntry {
 }
 
 /// Onglets du rôle, sans « Profil » : le profil passe par le pied de la barre.
-List<NavEntry> roleTabs(UserRole role, String Function(String) t) => switch (role) {
-  UserRole.reporter => [
-    NavEntry(
-      icon: 'home',
-      label: t('Accueil'),
-      route: '/home',
-      branch: 0,
-      prefixes: const ['/home'],
-    ),
-    NavEntry(
-      icon: 'bell',
-      label: t('Activité'),
-      route: '/my-reports',
-      branch: 1,
-      prefixes: const ['/my-reports'],
-    ),
-  ],
-  UserRole.technician => [
-    NavEntry(
-      icon: 'home',
-      label: t('Accueil'),
-      route: '/home',
-      branch: 0,
-      prefixes: const ['/home'],
-    ),
-    NavEntry(
-      icon: 'wrench',
-      label: t('Interventions'),
-      route: '/my-reports',
-      branch: 1,
-      prefixes: const ['/my-reports', '/history'],
-    ),
-  ],
-  UserRole.manager || UserRole.admin => [
-    NavEntry(
-      icon: 'home',
-      label: t('Accueil'),
-      route: '/home',
-      branch: 0,
-      prefixes: const ['/home'],
-    ),
-    NavEntry(
-      icon: 'bell',
-      label: t('Signalements'),
-      route: '/my-reports',
-      branch: 1,
-      prefixes: const ['/my-reports'],
-    ),
-    NavEntry(
-      icon: 'wrench',
-      label: t('Interventions'),
-      route: '/manager-interventions',
-      branch: 2,
-      prefixes: const ['/manager-interventions'],
-    ),
-  ],
-};
+List<NavEntry> roleTabs(UserRole role, String Function(String) t) =>
+    switch (role) {
+      UserRole.reporter => [
+        NavEntry(
+          icon: 'home',
+          label: t('Accueil'),
+          route: '/home',
+          branch: 0,
+          prefixes: const ['/home'],
+        ),
+        NavEntry(
+          icon: 'bell',
+          label: t('Activité'),
+          route: '/my-reports',
+          branch: 1,
+          prefixes: const ['/my-reports'],
+        ),
+      ],
+      UserRole.technician => [
+        NavEntry(
+          icon: 'home',
+          label: t('Accueil'),
+          route: '/home',
+          branch: 0,
+          prefixes: const ['/home'],
+        ),
+        NavEntry(
+          icon: 'wrench',
+          label: t('Interventions'),
+          route: '/my-reports',
+          branch: 1,
+          prefixes: const ['/my-reports', '/history'],
+        ),
+      ],
+      UserRole.manager || UserRole.admin => [
+        NavEntry(
+          icon: 'home',
+          label: t('Accueil'),
+          route: '/home',
+          branch: 0,
+          prefixes: const ['/home'],
+        ),
+        NavEntry(
+          icon: 'bell',
+          label: t('Signalements'),
+          route: '/my-reports',
+          branch: 1,
+          prefixes: const ['/my-reports'],
+        ),
+        NavEntry(
+          icon: 'wrench',
+          label: t('Interventions'),
+          route: '/manager-interventions',
+          branch: 2,
+          prefixes: const ['/manager-interventions'],
+        ),
+      ],
+    };
 
 /// Entrées de gestion : une seule liste, consommée par le tiroir mobile et par
 /// la barre latérale.
@@ -161,9 +162,12 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final extended = MediaQuery.sizeOf(context).width >= Breakpoints.extendedRail;
+    final extended =
+        MediaQuery.sizeOf(context).width >= Breakpoints.extendedRail;
     final t = context.watch<SettingsCubit>().state.t;
-    final gestion = user.canManageTickets ? managementEntries(user, t) : const <NavEntry>[];
+    final gestion = user.canManageTickets
+        ? managementEntries(user, t)
+        : const <NavEntry>[];
 
     return Container(
       width: extended ? Breakpoints.railExtended : Breakpoints.railCollapsed,
@@ -253,7 +257,11 @@ class AppSidebar extends StatelessWidget {
           ),
   );
 
-  Widget _reportButton(BuildContext context, bool extended, String Function(String) t) {
+  Widget _reportButton(
+    BuildContext context,
+    bool extended,
+    String Function(String) t,
+  ) {
     void open() => context.push('/report');
     if (extended) {
       return Padding(
@@ -282,7 +290,12 @@ class AppSidebar extends StatelessWidget {
               child: const SizedBox(
                 width: 44,
                 height: 44,
-                child: AppIcon('plus', size: 20, color: AppColors.ink, strokeWidth: 2.4),
+                child: AppIcon(
+                  'plus',
+                  size: 20,
+                  color: AppColors.ink,
+                  strokeWidth: 2.4,
+                ),
               ),
             ),
           ),
@@ -309,13 +322,20 @@ class AppSidebar extends StatelessWidget {
           child: Divider(height: 1, color: AppColors.line),
         );
 
-  Widget _userBlock(BuildContext context, bool extended, String Function(String) t) {
+  Widget _userBlock(
+    BuildContext context,
+    bool extended,
+    String Function(String) t,
+  ) {
     final block = InkWell(
       borderRadius: BorderRadius.circular(12),
       focusColor: const Color(0x33FFC400),
       onTap: () => context.go('/profile'),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: extended ? 12 : 0,
+          vertical: 10,
+        ),
         child: extended
             ? Row(
                 children: [
@@ -348,7 +368,10 @@ class AppSidebar extends StatelessWidget {
     );
     return extended
         ? block
-        : Tooltip(message: '${user.name} · ${t(user.role.label)}', child: block);
+        : Tooltip(
+            message: '${user.name} · ${t(user.role.label)}',
+            child: block,
+          );
   }
 
   Future<void> _logout(BuildContext context, String Function(String) t) async {

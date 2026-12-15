@@ -44,14 +44,20 @@ Widget _harness({
   );
 }
 
-Future<void> _setWidth(WidgetTester tester, double width, {double height = 820}) async {
+Future<void> _setWidth(
+  WidgetTester tester,
+  double width, {
+  double height = 820,
+}) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
 
 void main() {
-  testWidgets('sous 700 px : barre du bas, pas de barre latérale', (tester) async {
+  testWidgets('sous 700 px : barre du bas, pas de barre latérale', (
+    tester,
+  ) async {
     await _setWidth(tester, 699);
     await tester.pumpWidget(
       _harness(
@@ -66,7 +72,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('700 à 1199 px : barre latérale repliée de 72 px', (tester) async {
+  testWidgets('700 à 1199 px : barre latérale repliée de 72 px', (
+    tester,
+  ) async {
     await _setWidth(tester, 700);
     await tester.pumpWidget(_harness(width: 700, user: _manager));
     await tester.pumpAndSettle();
@@ -102,7 +110,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('le responsable voit les entrées de gestion, pas le demandeur', (tester) async {
+  testWidgets('le responsable voit les entrées de gestion, pas le demandeur', (
+    tester,
+  ) async {
     await _setWidth(tester, 1280);
     await tester.pumpWidget(_harness(width: 1280, user: _manager));
     await tester.pumpAndSettle();
@@ -119,7 +129,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('l\'administrateur voit les utilisateurs et les rôles', (tester) async {
+  testWidgets('l\'administrateur voit les utilisateurs et les rôles', (
+    tester,
+  ) async {
     const admin = AppUser(
       id: 'u3',
       name: 'Admin Campus',
@@ -135,11 +147,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('un onglet de la barre latérale rappelle la navigation', (tester) async {
+  testWidgets('un onglet de la barre latérale rappelle la navigation', (
+    tester,
+  ) async {
     await _setWidth(tester, 1280);
     NavEntry? tapped;
     await tester.pumpWidget(
-      _harness(width: 1280, user: _manager, onSelectTab: (entry) => tapped = entry),
+      _harness(
+        width: 1280,
+        user: _manager,
+        onSelectTab: (entry) => tapped = entry,
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Signalements'));
@@ -150,7 +168,9 @@ void main() {
   testWidgets('aucun débordement de 700 à 1920 px', (tester) async {
     for (final width in [700, 768, 1099, 1100, 1199, 1200, 1440, 1920]) {
       await _setWidth(tester, width.toDouble());
-      await tester.pumpWidget(_harness(width: width.toDouble(), user: _manager));
+      await tester.pumpWidget(
+        _harness(width: width.toDouble(), user: _manager),
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'débordement à $width px');
     }

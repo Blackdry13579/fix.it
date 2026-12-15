@@ -58,7 +58,9 @@ class AppShell extends StatelessWidget {
       prefixes: const ['/profile'],
     );
     final mobileTabs = [...sidebarTabs, profile];
-    final found = mobileTabs.indexWhere((tab) => tab.branch == shell.currentIndex);
+    final found = mobileTabs.indexWhere(
+      (tab) => tab.branch == shell.currentIndex,
+    );
     final selected = found < 0 ? 0 : found;
     final showFab = role == UserRole.reporter;
 
@@ -95,7 +97,11 @@ class AppShell extends StatelessWidget {
                 for (final tab in mobileTabs)
                   NavigationDestination(
                     icon: AppIcon(tab.icon, size: 22, color: AppColors.ink2),
-                    selectedIcon: AppIcon(tab.icon, size: 22, color: AppColors.ink),
+                    selectedIcon: AppIcon(
+                      tab.icon,
+                      size: 22,
+                      color: AppColors.ink,
+                    ),
                     label: tab.label,
                   ),
               ],

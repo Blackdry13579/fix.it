@@ -52,8 +52,9 @@ class LayoutMetrics extends InheritedWidget {
 
   final double availableWidth;
 
-  static double? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<LayoutMetrics>()?.availableWidth;
+  static double? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<LayoutMetrics>()
+      ?.availableWidth;
 
   @override
   bool updateShouldNotify(LayoutMetrics oldWidget) =>
