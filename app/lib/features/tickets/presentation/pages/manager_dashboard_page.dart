@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/fx_layout.dart';
@@ -83,6 +84,178 @@ class _ManagerHomePageState extends State<ManagerHomePage> {
               state.status == LoadStatus.loading ||
               state.status == LoadStatus.initial;
           final failed = state.status == LoadStatus.failure;
+          final sidePadding = context.isPhone
+              ? 16.0
+              : pageGutter(context, max: 1200);
+          final overview = loading && data.isEmpty
+              ? const SkeletonBox(height: 146, radius: 14)
+              : failed && data.isEmpty
+              ? ErrorState(
+                  onRetry: () =>
+                      context.read<TicketsBloc>().add(const TicketsRequested()),
+                )
+              : _DashboardOverview(
+                  fresh: fresh,
+                  active: active,
+                  closed: closed,
+                  blocked: blocked.length,
+                  stale: state.fromCache,
+                );
+          final actions = Row(
+            children: [
+              Expanded(
+                child: _DashboardAction(
+                  label: t('Affecter panne'),
+                  icon: LucideIcons.clipboardList,
+                  onTap: !loading && !failed && fresh > 0 ? _openNew : null,
+                  yellow: true,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: _DashboardAction(
+                  label: admin ? t('Utilisateurs') : t('Technicien'),
+                  icon: LucideIcons.usersRound,
+                  onTap: () =>
+                      context.push(admin ? '/admin/users' : '/technicians'),
+                ),
+              ),
+            ],
+          );
+          final blockedSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionLine(title: t('Blocages à traiter')),
+              const SizedBox(height: 10),
+              for (final ticket in blocked.take(3)) _BlockedRow(ticket),
+              if (blocked.length > 3)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => context.go('/manager-interventions'),
+                    child: Text(t('Voir toutes les interventions')),
+                  ),
+                ),
+            ],
+          );
+          final Widget ticketsSection;
+          if (loading && data.isEmpty) {
+            ticketsSection = const Column(
+              children: [
+                SkeletonBox(height: 78, radius: 12),
+                SizedBox(height: 8),
+                SkeletonBox(height: 78, radius: 12),
+              ],
+            );
+          } else if (!failed || data.isNotEmpty) {
+            ticketsSection = tickets.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          LucideIcons.circleCheck,
+                          color: Color(0xff777777),
+                          size: 19,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            searching
+                                ? t('Aucun signalement trouvé')
+                                : t('Aucun nouveau signalement'),
+                            style: AppText.body(12, color: AppColors.mute),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final ticket in tickets.take(searching ? 30 : 6))
+                        _DashboardTicket(ticket),
+                    ],
+                  );
+          } else {
+            ticketsSection = const SizedBox.shrink();
+          }
+          final newHeader = _SectionLine(
+            title: searching ? t('Signalements') : t('Nouveaux signalements'),
+            action: searching ? null : t('Voir tout'),
+            onTap: searching ? null : _openNew,
+          );
+          final kpiRow = Row(
+            key: const ValueKey('manager-kpi-row'),
+            children: [
+              Expanded(
+                child: Kpi(
+                  title: t('À affecter'),
+                  icon: 'list',
+                  caption: t('en attente'),
+                  count: fresh,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Kpi(
+                  title: t('En cours'),
+                  icon: 'wrench',
+                  caption: t('interventions'),
+                  count: active,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Kpi(
+                  title: t('Clôturés'),
+                  icon: 'check',
+                  caption: t('résolus'),
+                  count: closed,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Kpi(
+                  title: t('Blocages'),
+                  icon: 'alert',
+                  caption: t('à traiter'),
+                  count: blocked.length,
+                ),
+              ),
+            ],
+          );
+          final desktopGrid = Row(
+            key: const ValueKey('manager-dashboard-grid'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 7,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    overview,
+                    if (!searching && blocked.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      blockedSection,
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    newHeader,
+                    const SizedBox(height: 10),
+                    ticketsSection,
+                  ],
+                ),
+              ),
+            ],
+          );
           return RefreshIndicator(
             onRefresh: () async {
               context.read<TicketsBloc>().add(const TicketsRequested());
@@ -91,7 +264,12 @@ class _ManagerHomePageState extends State<ManagerHomePage> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    sidePadding,
+                    10,
+                    sidePadding,
+                    24,
+                  ),
                   sliver: SliverList.list(
                     children: [
                       const AppHeader(
@@ -108,108 +286,24 @@ class _ManagerHomePageState extends State<ManagerHomePage> {
                         onTap: () => context.push('/stats'),
                       ),
                       const SizedBox(height: 10),
-                      if (loading && data.isEmpty)
-                        const SkeletonBox(height: 146, radius: 14)
-                      else if (failed && data.isEmpty)
-                        ErrorState(
-                          onRetry: () => context.read<TicketsBloc>().add(
-                            const TicketsRequested(),
-                          ),
-                        )
-                      else
-                        _DashboardOverview(
-                          fresh: fresh,
-                          active: active,
-                          closed: closed,
-                          blocked: blocked.length,
-                          stale: state.fromCache,
-                        ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _DashboardAction(
-                              label: t('Affecter panne'),
-                              icon: LucideIcons.clipboardList,
-                              onTap: !loading && !failed && fresh > 0
-                                  ? _openNew
-                                  : null,
-                              yellow: true,
-                            ),
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: _DashboardAction(
-                              label: admin
-                                  ? t('Utilisateurs')
-                                  : t('Technicien'),
-                              icon: LucideIcons.usersRound,
-                              onTap: () => context.push(
-                                admin ? '/admin/users' : '/technicians',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (!searching && blocked.isNotEmpty) ...[
+                      if (context.isDesktop && !searching) ...[
+                        kpiRow,
+                        const SizedBox(height: 12),
+                        actions,
                         const SizedBox(height: 22),
-                        _SectionLine(title: t('Blocages à traiter')),
+                        desktopGrid,
+                      ] else ...[
+                        overview,
+                        const SizedBox(height: 12),
+                        actions,
+                        if (!searching && blocked.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          blockedSection,
+                        ],
+                        const SizedBox(height: 22),
+                        newHeader,
                         const SizedBox(height: 10),
-                        for (final ticket in blocked.take(3))
-                          _BlockedRow(ticket),
-                        if (blocked.length > 3)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () =>
-                                  context.go('/manager-interventions'),
-                              child: Text(t('Voir toutes les interventions')),
-                            ),
-                          ),
-                      ],
-                      const SizedBox(height: 22),
-                      _SectionLine(
-                        title: searching
-                            ? t('Signalements')
-                            : t('Nouveaux signalements'),
-                        action: searching ? null : t('Voir tout'),
-                        onTap: searching ? null : _openNew,
-                      ),
-                      const SizedBox(height: 10),
-                      if (loading && data.isEmpty) ...[
-                        const SkeletonBox(height: 78, radius: 12),
-                        const SizedBox(height: 8),
-                        const SkeletonBox(height: 78, radius: 12),
-                      ] else if (!failed || data.isNotEmpty) ...[
-                        if (tickets.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  LucideIcons.circleCheck,
-                                  color: Color(0xff777777),
-                                  size: 19,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    searching
-                                        ? t('Aucun signalement trouvé')
-                                        : t('Aucun nouveau signalement'),
-                                    style: AppText.body(
-                                      12,
-                                      color: AppColors.mute,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        else
-                          for (final ticket in tickets.take(searching ? 30 : 6))
-                            _DashboardTicket(ticket),
+                        ticketsSection,
                       ],
                       if (searching && matchingTechs.isNotEmpty) ...[
                         const SizedBox(height: 18),

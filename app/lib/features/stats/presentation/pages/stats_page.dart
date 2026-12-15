@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../../../profile/presentation/cubit/settings_cubit.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/fx_layout.dart';
@@ -128,7 +129,7 @@ class _StatsPageState extends State<StatsPage> {
           builder: (context, s) {
             final d = s.data;
             return PageColumn(
-              max: 1200,
+              max: context.isDesktop ? 1100 : 1200,
               children: [
                 const ManagementTopBar(
                   title: 'Statistiques',
@@ -137,14 +138,13 @@ class _StatsPageState extends State<StatsPage> {
                 const SizedBox(height: 16),
                 ManagerTabs(
                   radius: 14,
-                  labels: const [
-                    'Vue globale',
-                    'Bâtiments',
-                    'Pannes',
-                    'Équipe',
-                  ],
-                  index: _tab,
-                  onChanged: (value) => setState(() => _tab = value),
+                  labels: context.isDesktop
+                      ? const ['Synthèse', 'Équipe']
+                      : const ['Vue globale', 'Bâtiments', 'Pannes', 'Équipe'],
+                  index: context.isDesktop ? (_tab == 3 ? 1 : 0) : _tab,
+                  onChanged: context.isDesktop
+                      ? (value) => setState(() => _tab = value == 1 ? 3 : 0)
+                      : (value) => setState(() => _tab = value),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -220,28 +220,114 @@ class _StatsPageState extends State<StatsPage> {
                 else if (s.status == LoadStatus.loading || d == null)
                   const SkeletonCard()
                 else ...[
-                  if (_tab == 0)
+                  if (context.isDesktop && _tab != 3) ...[
+                    _StatsKpiRow(data: d),
+                    const SizedBox(height: 12),
+                    Row(
+                      key: const ValueKey('stats-charts-row'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _ByPlace(data: d.byPlace)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _ByCategory(data: d.byCategory)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     _Overview(
                       statusCounts: d.statusCounts,
                       total: d.total,
                       resolutionRate: d.resolutionRate,
                       average: d.averageLabel,
                     ),
-                  if (_tab == 0 || _tab == 1) ...[
-                    const SizedBox(height: 12),
-                    _ByPlace(data: d.byPlace),
+                  ] else if (_tab == 3)
+                    _TeamStats(team: d.team)
+                  else ...[
+                    if (_tab == 0)
+                      _Overview(
+                        statusCounts: d.statusCounts,
+                        total: d.total,
+                        resolutionRate: d.resolutionRate,
+                        average: d.averageLabel,
+                      ),
+                    if (_tab == 0 && context.isWide) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        key: const ValueKey('stats-charts-row'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _ByPlace(data: d.byPlace)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _ByCategory(data: d.byCategory)),
+                        ],
+                      ),
+                    ] else ...[
+                      if (_tab == 0 || _tab == 1) ...[
+                        const SizedBox(height: 12),
+                        _ByPlace(data: d.byPlace),
+                      ],
+                      if (_tab == 0 || _tab == 2) ...[
+                        const SizedBox(height: 12),
+                        _ByCategory(data: d.byCategory),
+                      ],
+                    ],
                   ],
-                  if (_tab == 0 || _tab == 2) ...[
-                    const SizedBox(height: 12),
-                    _ByCategory(data: d.byCategory),
-                  ],
-                  if (_tab == 3) _TeamStats(team: d.team),
                 ],
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// Rangée de 4 KPI des statistiques sur ordinateur.
+class _StatsKpiRow extends StatelessWidget {
+  const _StatsKpiRow({required this.data});
+  final StatsData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = data.statusCounts;
+    return Row(
+      key: const ValueKey('stats-kpi-row'),
+      children: [
+        Expanded(
+          child: Kpi(
+            title: 'Signalements',
+            icon: 'list',
+            caption: 'sur la période',
+            count: data.total,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Kpi(
+            title: 'À affecter',
+            icon: 'clock',
+            caption: 'en attente',
+            count: counts?['fresh'] ?? 0,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Kpi(
+            title: 'En cours',
+            icon: 'wrench',
+            caption: 'interventions',
+            count: counts?['active'] ?? 0,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Kpi(
+            title: 'Clôturés',
+            icon: 'check',
+            caption: 'taux ${data.resolutionRate} %',
+            count: counts?['closed'] ?? 0,
+          ),
+        ),
+      ],
     );
   }
 }

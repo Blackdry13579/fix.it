@@ -5,9 +5,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/icons/management_icons.dart';
+import '../../../core/responsive/responsive.dart';
 import '../../../core/result/result.dart';
 import '../../../core/shell/management_frame.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/fx_layout.dart';
 import '../../../core/widgets/fx_states.dart';
 import '../../auth/domain/entities/app_user.dart';
 import '../../profile/presentation/cubit/settings_cubit.dart';
@@ -38,11 +40,9 @@ class _UsersViewState extends State<_UsersView>
     with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
   final _filterLink = LayerLink();
-  late final AnimationController _filterAnimation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 380),
-    reverseDuration: const Duration(milliseconds: 380),
-  );
+  // Créé à la première ouverture du filtre : le créer dans dispose()
+  // quand il n'a jamais servi lèverait une assertion.
+  AnimationController? _filterAnimation;
   OverlayEntry? _filterEntry;
   UserRole? _role;
   String _query = '';
@@ -51,19 +51,24 @@ class _UsersViewState extends State<_UsersView>
   @override
   void dispose() {
     _filterEntry?.remove();
-    _filterAnimation.dispose();
+    _filterAnimation?.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   Future<void> _closeFilter() async {
     if (_filterEntry == null) return;
-    await _filterAnimation.reverse();
+    await _filterAnimation?.reverse();
     _filterEntry?.remove();
     _filterEntry = null;
   }
 
   void _showFilter() {
+    _filterAnimation ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+      reverseDuration: const Duration(milliseconds: 380),
+    );
     if (_filterEntry != null) {
       _closeFilter();
       return;
@@ -92,12 +97,12 @@ class _UsersViewState extends State<_UsersView>
                 color: Colors.transparent,
                 child: SizeTransition(
                   sizeFactor: CurvedAnimation(
-                    parent: _filterAnimation,
+                    parent: _filterAnimation!,
                     curve: Curves.easeInOutCubic,
                   ),
                   axisAlignment: -1,
                   child: FadeTransition(
-                    opacity: _filterAnimation,
+                    opacity: _filterAnimation!,
                     child: Container(
                       width: 185,
                       padding: const EdgeInsets.all(7),
@@ -167,7 +172,7 @@ class _UsersViewState extends State<_UsersView>
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(_filterEntry!);
-    _filterAnimation.forward();
+    _filterAnimation!.forward();
   }
 
   Future<void> _create() async {
@@ -176,6 +181,9 @@ class _UsersViewState extends State<_UsersView>
     final cubit = context.read<AdminCubit>();
     final technicians = context.read<TechniciansBloc>();
     final done = await showModalBottomSheet<bool>(
+      constraints: BoxConstraints(
+        maxWidth: context.isWide ? 640 : double.infinity,
+      ),
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -254,7 +262,13 @@ class _UsersViewState extends State<_UsersView>
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: BoxConstraints(
+              maxWidth: context.isDesktop
+                  ? 1200
+                  : context.isWide
+                  ? 1000
+                  : 420,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
@@ -377,11 +391,14 @@ class _UsersViewState extends State<_UsersView>
                                 ),
                                 icon: 'users',
                               )
-                            else
-                              for (final user in users)
+                            else if (context.isDesktop) ...[
+                              _UsersTableHeader(t: t),
+                              const Divider(height: 1, color: _line),
+                              for (final user in users) ...[
                                 _UserCard(
                                   key: ValueKey(user.id),
                                   user: user,
+                                  tableRow: true,
                                   expanded: _editing == user.id,
                                   onEdit: () => setState(
                                     () => _editing = _editing == user.id
@@ -392,6 +409,30 @@ class _UsersViewState extends State<_UsersView>
                                       setState(() => _editing = null),
                                   onDelete: () => _deactivate(user),
                                 ),
+                                const Divider(height: 1, color: _line),
+                              ],
+                            ] else
+                              SplitList(
+                                columns: context.isWide ? 2 : 1,
+                                spacing: 10,
+                                itemCount: users.length,
+                                itemBuilder: (i) {
+                                  final user = users[i];
+                                  return _UserCard(
+                                    key: ValueKey(user.id),
+                                    user: user,
+                                    expanded: _editing == user.id,
+                                    onEdit: () => setState(
+                                      () => _editing = _editing == user.id
+                                          ? null
+                                          : user.id,
+                                    ),
+                                    onCancel: () =>
+                                        setState(() => _editing = null),
+                                    onDelete: () => _deactivate(user),
+                                  );
+                                },
+                              ),
                           ],
                         );
                       },
@@ -407,6 +448,37 @@ class _UsersViewState extends State<_UsersView>
   }
 }
 
+/// En-tête du tableau des utilisateurs (ordinateur).
+class _UsersTableHeader extends StatelessWidget {
+  const _UsersTableHeader({required this.t});
+  final String Function(String) t;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.body(
+      11,
+      weight: FontWeight.w700,
+      color: const Color(0xFF777777),
+    );
+    return Padding(
+      key: const ValueKey('admin-users-table-header'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Row(
+        children: [
+          const SizedBox(width: 46),
+          Expanded(flex: 3, child: Text(t('Nom'), style: style)),
+          Expanded(flex: 3, child: Text(t('E-mail'), style: style)),
+          Expanded(flex: 2, child: Text(t('Rôle'), style: style)),
+          SizedBox(
+            width: 72,
+            child: Text(t('Actions'), style: style, textAlign: TextAlign.right),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _UserCard extends StatefulWidget {
   const _UserCard({
     super.key,
@@ -415,8 +487,13 @@ class _UserCard extends StatefulWidget {
     required this.onEdit,
     required this.onCancel,
     required this.onDelete,
+    this.tableRow = false,
   });
   final AppUser user;
+
+  /// true sur ordinateur : la carte devient une ligne du tableau
+  /// (Nom, E-mail, Rôle, Actions). L'édition dépliée reste identique.
+  final bool tableRow;
   final bool expanded;
   final VoidCallback onEdit, onCancel, onDelete;
   @override
@@ -518,27 +595,73 @@ class _UserCardState extends State<_UserCard> {
       UserRole.technician => const Color(0xFFD97706),
       _ => const Color(0xFF777777),
     };
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(
-          color: widget.expanded ? const Color(0xFFE1CC69) : _line,
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _SmallAction(
+          icon: LucideIcons.pencil,
+          tooltip: t('Modifier'),
+          onTap: _busy ? null : widget.onEdit,
+          color: widget.expanded ? const Color(0xFFB58A00) : _ink,
         ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          InkWell(
+        _SmallAction(
+          icon: LucideIcons.trash2,
+          tooltip: t('Désactiver'),
+          onTap: _busy ? null : widget.onDelete,
+          color: const Color(0xFFDC2626),
+        ),
+      ],
+    );
+    final avatar = CircleAvatar(
+      radius: 18,
+      backgroundColor: const Color(0xFFFFF3CD),
+      child: Text(initials, style: AppText.body(11, color: _ink)),
+    );
+    final header = widget.tableRow
+        ? InkWell(
             onTap: _showDetails,
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: const Color(0xFFFFF3CD),
-                  child: Text(initials, style: AppText.body(11, color: _ink)),
+                avatar,
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    user.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(12.5, weight: FontWeight.w600),
+                  ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    user.email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(11.5, color: const Color(0xFF777777)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    t(user.role.label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(11, color: roleColor),
+                  ),
+                ),
+                actions,
+              ],
+            ),
+          )
+        : InkWell(
+            onTap: _showDetails,
+            child: Row(
+              children: [
+                avatar,
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -577,20 +700,7 @@ class _UserCardState extends State<_UserCard> {
                               ),
                             ),
                           ),
-                          _SmallAction(
-                            icon: LucideIcons.pencil,
-                            tooltip: t('Modifier'),
-                            onTap: _busy ? null : widget.onEdit,
-                            color: widget.expanded
-                                ? const Color(0xFFB58A00)
-                                : _ink,
-                          ),
-                          _SmallAction(
-                            icon: LucideIcons.trash2,
-                            tooltip: t('Désactiver'),
-                            onTap: _busy ? null : widget.onDelete,
-                            color: const Color(0xFFDC2626),
-                          ),
+                          actions,
                         ],
                       ),
                     ],
@@ -598,7 +708,26 @@ class _UserCardState extends State<_UserCard> {
                 ),
               ],
             ),
-          ),
+          );
+    return Container(
+      margin: widget.tableRow
+          ? EdgeInsets.zero
+          : const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: widget.expanded && widget.tableRow
+            ? const Color(0xFFFFFBEB)
+            : Colors.white,
+        border: widget.tableRow
+            ? null
+            : Border.all(
+                color: widget.expanded ? const Color(0xFFE1CC69) : _line,
+              ),
+        borderRadius: BorderRadius.circular(widget.tableRow ? 0 : 12),
+      ),
+      child: Column(
+        children: [
+          header,
           AnimatedSize(
             duration: const Duration(milliseconds: 420),
             curve: Curves.easeInOutCubic,
