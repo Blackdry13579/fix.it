@@ -59,7 +59,7 @@ class ProfilePage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: PageColumn(
-        max: 640,
+        max: 720,
         children: [
           const SizedBox(height: 10),
           TitleHeader(

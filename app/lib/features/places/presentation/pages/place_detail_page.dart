@@ -87,7 +87,7 @@ class _PlaceDetailPageState extends State<PlaceDetailPage> {
                 if (s.status == LoadStatus.initial ||
                     s.status == LoadStatus.loading) {
                   return const PageColumn(
-                    max: 760,
+                    max: 720,
                     children: [
                       ManagementTopBar(title: 'Lieu'),
                       SkeletonCard(),
@@ -96,7 +96,7 @@ class _PlaceDetailPageState extends State<PlaceDetailPage> {
                 }
                 if (s.status == LoadStatus.failure) {
                   return PageColumn(
-                    max: 760,
+                    max: 720,
                     children: [
                       const ManagementTopBar(title: 'Lieu'),
                       ErrorState(
@@ -109,7 +109,7 @@ class _PlaceDetailPageState extends State<PlaceDetailPage> {
                   );
                 }
                 return const PageColumn(
-                  max: 760,
+                  max: 720,
                   children: [
                     ManagementTopBar(title: 'Lieu'),
                     EmptyState(
@@ -121,7 +121,7 @@ class _PlaceDetailPageState extends State<PlaceDetailPage> {
                 );
               }
               return PageColumn(
-                max: 760,
+                max: 720,
                 children: [
                   ManagementTopBar(title: p.name),
                   Align(

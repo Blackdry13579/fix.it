@@ -147,7 +147,8 @@ GoRouter buildRouter(AuthBloc auth) {
 
       // Onglets communs : le nombre et les libellés dépendent du rôle (voir AppShell).
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        builder: (context, state, shell) =>
+            AppShell(shell: shell, location: state.uri.path),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -298,7 +299,10 @@ GoRouter buildRouter(AuthBloc auth) {
       GoRoute(
         path: '/roles',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, __) => const RolesPage(),
+        // Encadré comme les autres pages de gestion : l'entrée « Rôles » de la
+        // barre latérale doit garder la navigation. L'écran n'avait auparavant
+        // aucune navigation, le téléphone gagne donc la barre du bas.
+        builder: (_, __) => const ManagementFrame(child: RolesPage()),
       ),
     ],
   );

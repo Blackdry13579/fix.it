@@ -7,73 +7,37 @@ import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/profile/presentation/cubit/settings_cubit.dart';
 import '../icons/app_icon.dart';
-import '../responsive/responsive.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
-import '../widgets/fixit_logo.dart';
 import '../widgets/fx_overlays.dart';
+import 'app_sidebar.dart';
 import 'manager_navigation_bar.dart';
+import 'responsive_scaffold.dart';
 
-/// Cadre commun des onglets : barre du bas sur téléphone, colonne à gauche sur grand écran.
-/// Le demandeur a 3 onglets, le technicien et le responsable en ont 4.
-/// Le demandeur a un bouton « + » ; le responsable a un tiroir (menu).
+/// Cadre commun des onglets : barre latérale à partir de 700 px, barre du bas
+/// en dessous. Le demandeur a 3 onglets, le technicien en a 3, le responsable
+/// et l'administrateur en ont 4.
 final managementNavigationIndex = ValueNotifier<int>(0);
 
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.shell});
+  const AppShell({super.key, required this.shell, required this.location});
 
   final StatefulNavigationShell shell;
 
-  /// [branch] est l'index de la branche du routeur ; [path] sert aux routes qui
-  /// partagent la même branche (Historique / Interventions du responsable).
-  List<({String icon, String label, int branch, String? path})> _tabs(
-    UserRole role,
-    String Function(String) t,
-  ) => [
-    (icon: 'home', label: t('Accueil'), branch: 0, path: null),
-    (
-      icon: 'bell',
-      label: t(
-        role == UserRole.reporter
-            ? 'Activité'
-            : role == UserRole.technician
-            ? 'Interventions'
-            : 'Signalements',
-      ),
-      branch: 1,
-      path: null,
-    ),
-    if (role == UserRole.reporter || role == UserRole.technician)
-      (icon: 'user', label: t('Profil'), branch: 3, path: null)
-    else ...[
-      (
-        icon: 'wrench',
-        label: t('Interventions'),
-        branch: 2,
-        path: '/manager-interventions',
-      ),
-      (icon: 'user', label: t('Profil'), branch: 3, path: null),
-    ],
-  ];
+  /// Route courante, pour allumer la bonne entrée de la barre latérale.
+  final String location;
 
-  void _go(
-    BuildContext context,
-    int i,
-    List<({String icon, String label, int branch, String? path})> tabs,
-  ) {
-    final tab = tabs[i];
+  void _go(BuildContext context, NavEntry tab) {
     final auth = context.read<AuthBloc>().state;
     if (auth is AuthLoggedIn && auth.user.canManageTickets) {
-      managementNavigationIndex.value = i;
+      managementNavigationIndex.value = tab.branch ?? 0;
     }
-    if (tab.path != null) {
-      context.go(tab.path!);
+    final branch = tab.branch;
+    if (branch == null) {
+      context.go(tab.route);
       return;
     }
-    shell.goBranch(
-      tab.branch,
-      initialLocation: tab.branch == shell.currentIndex,
-    );
+    shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
   }
 
   @override
@@ -82,11 +46,20 @@ class AppShell extends StatelessWidget {
     if (auth is! AuthLoggedIn) return const Scaffold();
     final role = auth.user.role;
     final t = context.watch<SettingsCubit>().state.t;
-    final tabs = _tabs(role, t);
-    final found = tabs.indexWhere((tab) => tab.branch == shell.currentIndex);
+
+    // La barre latérale n'affiche pas « Profil » : il vit dans son pied. La
+    // barre du bas garde ses quatre onglets, exactement comme avant.
+    final sidebarTabs = roleTabs(role, t);
+    final profile = NavEntry(
+      icon: 'user',
+      label: t('Profil'),
+      route: '/profile',
+      branch: 3,
+      prefixes: const ['/profile'],
+    );
+    final mobileTabs = [...sidebarTabs, profile];
+    final found = mobileTabs.indexWhere((tab) => tab.branch == shell.currentIndex);
     final selected = found < 0 ? 0 : found;
-    final wide = context.isWide;
-    final desktop = context.isDesktop;
     final showFab = role == UserRole.reporter;
 
     final fab = FloatingActionButton(
@@ -102,60 +75,32 @@ class AppShell extends StatelessWidget {
       ),
     );
 
-    return Scaffold(
-      drawerEnableOpenDragGesture: false,
-      drawerScrimColor: Colors.black.withValues(alpha: .45),
-      drawer: role == UserRole.manager || role == UserRole.admin
+    return ResponsiveScaffold(
+      user: auth.user,
+      location: location,
+      tabs: sidebarTabs,
+      onSelectTab: (tab) => _go(context, tab),
+      body: shell,
+      mobileDrawer: role == UserRole.manager || role == UserRole.admin
           ? ManagementDrawer(user: auth.user)
           : null,
-      body: wide
-          ? Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: selected,
-                  onDestinationSelected: (i) => _go(context, i, tabs),
-                  extended: desktop,
-                  labelType: NavigationRailLabelType.all,
-                  backgroundColor: Colors.white,
-                  indicatorColor: const Color(0xFFFFE596),
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Column(
-                      children: [
-                        const FixitLogo(size: 20),
-                        if (showFab) ...[const SizedBox(height: 16), fab],
-                      ],
-                    ),
+      mobileFab: showFab ? fab : null,
+      mobileBottomBar: role == UserRole.reporter
+          ? NavigationBar(
+              selectedIndex: selected,
+              onDestinationSelected: (i) => _go(context, mobileTabs[i]),
+              backgroundColor: Colors.white,
+              indicatorColor: const Color(0xFFFFE596),
+              destinations: [
+                for (final tab in mobileTabs)
+                  NavigationDestination(
+                    icon: AppIcon(tab.icon, size: 22, color: AppColors.ink2),
+                    selectedIcon: AppIcon(tab.icon, size: 22, color: AppColors.ink),
+                    label: tab.label,
                   ),
-                  destinations: [
-                    for (final tab in tabs)
-                      NavigationRailDestination(
-                        icon: AppIcon(
-                          tab.icon,
-                          size: 22,
-                          color: AppColors.ink2,
-                        ),
-                        selectedIcon: AppIcon(
-                          tab.icon,
-                          size: 22,
-                          color: AppColors.ink,
-                        ),
-                        label: Text(tab.label),
-                      ),
-                  ],
-                ),
-                const VerticalDivider(width: 1, color: AppColors.line),
-                Expanded(child: shell),
               ],
             )
-          : shell,
-      floatingActionButton: !wide && showFab ? fab : null,
-      bottomNavigationBar: wide
-          ? null
-          : role == UserRole.manager ||
-                role == UserRole.admin ||
-                role == UserRole.technician
-          ? ManagerNavigationBar(
+          : ManagerNavigationBar(
               icons: role == UserRole.technician
                   ? const [
                       LucideIcons.house,
@@ -169,51 +114,8 @@ class AppShell extends StatelessWidget {
                       LucideIcons.userRound,
                     ],
               selected: selected,
-              labels: tabs.map((tab) => tab.label).toList(),
-              onSelected: (i) => _go(context, i, tabs),
-            )
-          : NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: (i) => _go(context, i, tabs),
-              backgroundColor: Colors.white,
-              indicatorColor: const Color(0xFFFFE596),
-              labelBehavior: role == UserRole.manager || role == UserRole.admin
-                  ? NavigationDestinationLabelBehavior.alwaysHide
-                  : NavigationDestinationLabelBehavior.alwaysShow,
-              height: role == UserRole.manager || role == UserRole.admin
-                  ? 68
-                  : null,
-              destinations: [
-                for (final (index, tab) in tabs.indexed)
-                  NavigationDestination(
-                    icon: role == UserRole.manager || role == UserRole.admin
-                        ? Icon(
-                            [
-                              LucideIcons.house,
-                              LucideIcons.clipboardList,
-                              LucideIcons.wrench,
-                              LucideIcons.userRound,
-                            ][index],
-                            size: 22,
-                            color: AppColors.ink2,
-                          )
-                        : AppIcon(tab.icon, size: 22, color: AppColors.ink2),
-                    selectedIcon:
-                        role == UserRole.manager || role == UserRole.admin
-                        ? Icon(
-                            [
-                              LucideIcons.house,
-                              LucideIcons.clipboardList,
-                              LucideIcons.wrench,
-                              LucideIcons.userRound,
-                            ][index],
-                            size: 22,
-                            color: AppColors.ink,
-                          )
-                        : AppIcon(tab.icon, size: 22, color: AppColors.ink),
-                    label: tab.label,
-                  ),
-              ],
+              labels: mobileTabs.map((tab) => tab.label).toList(),
+              onSelected: (i) => _go(context, mobileTabs[i]),
             ),
     );
   }
@@ -256,15 +158,7 @@ class ManagementDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<SettingsCubit>().state.t;
-    final items = <(IconData, String, String)>[
-      if (user.isAdmin)
-        (LucideIcons.usersRound, 'Gestion des utilisateurs', '/admin/users')
-      else
-        (LucideIcons.usersRound, 'Techniciens', '/technicians'),
-      (LucideIcons.building2, 'Lieux et salles', '/places'),
-      (LucideIcons.layers, 'Catégories de pannes', '/categories'),
-      (LucideIcons.chartNoAxesColumn, 'Statistiques', '/stats'),
-    ];
+    final items = managementEntries(user, t);
     return Drawer(
       width: (MediaQuery.sizeOf(context).width * .82).clamp(0, 340),
       backgroundColor: Colors.white,
@@ -334,9 +228,9 @@ class ManagementDrawer extends StatelessWidget {
                 minLeadingWidth: 20,
                 horizontalTitleGap: 12,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: Icon(item.$1, size: 20, color: AppColors.ink),
+                leading: AppIcon(item.icon, size: 20, color: AppColors.ink),
                 title: Text(
-                  t(item.$2),
+                  item.label,
                   style: AppText.body(13, weight: FontWeight.w500),
                 ),
                 trailing: const Icon(
@@ -344,7 +238,7 @@ class ManagementDrawer extends StatelessWidget {
                   size: 16,
                   color: AppColors.mute,
                 ),
-                onTap: () => _open(context, item.$3),
+                onTap: () => _open(context, item.route),
               ),
             const Spacer(),
             const Divider(height: 1, color: Color(0xffe8e8e8)),

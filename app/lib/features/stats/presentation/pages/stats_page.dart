@@ -128,7 +128,7 @@ class _StatsPageState extends State<StatsPage> {
           builder: (context, s) {
             final d = s.data;
             return PageColumn(
-              max: 900,
+              max: 1200,
               children: [
                 const ManagementTopBar(
                   title: 'Statistiques',

@@ -66,7 +66,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   )
                   .toList();
               return PageColumn(
-                max: 760,
+                max: 1200,
                 children: [
                   const ManagementTopBar(title: 'Catégories de pannes'),
                   const SizedBox(height: 14),
