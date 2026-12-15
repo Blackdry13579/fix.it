@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/icons/app_icon.dart';
 import '../../../../core/location/location_service.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
@@ -32,6 +34,20 @@ class PlacesPage extends StatefulWidget {
 
 class _PlacesPageState extends State<PlacesPage> {
   String _q = '';
+  String? _selectedId;
+  Future<void> _deleteRoom(Place p, Room r) async {
+    final ok = await confirmDialog(
+      context,
+      icon: 'trash',
+      title: 'Supprimer cette salle ?',
+      text: '« ${r.name} » ne sera plus proposée.',
+      confirmLabel: 'Supprimer',
+    );
+    if (ok && mounted) {
+      context.read<PlacesBloc>().add(RoomDeleted(placeId: p.id, roomId: r.id));
+    }
+  }
+
   Future<void> _deletePlace(Place place) async {
     final ok = await confirmDialog(
       context,
@@ -53,7 +69,11 @@ class _PlacesPageState extends State<PlacesPage> {
       listener: (context, s) {
         if (s.notice != null) showToastRoot(s.notice!.text);
         if (s.createdPlaceId != null) {
-          context.push('/places/${s.createdPlaceId}');
+          if (context.isDesktop) {
+            setState(() => _selectedId = s.createdPlaceId);
+          } else {
+            context.push('/places/${s.createdPlaceId}');
+          }
         }
       },
       child: Scaffold(
@@ -125,101 +145,17 @@ class _PlacesPageState extends State<PlacesPage> {
                       text: 'Ajoutez le premier avec le bouton +.',
                       icon: 'building',
                     )
+                  else if (context.isDesktop)
+                    _masterDetail(context, list)
+                  else if (context.isWide)
+                    SplitList(
+                      columns: 2,
+                      itemCount: list.length,
+                      itemBuilder: (i) => _placeRow(context, list[i]),
+                    )
                   else
                     Column(
-                      children: [
-                        for (final p in list)
-                          Column(
-                            children: [
-                              InkWell(
-                                onTap: () => context.push('/places/${p.id}'),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.brand,
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          LucideIcons.building2,
-                                          size: 20,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              p.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: AppText.body(
-                                                12.5,
-                                                weight: FontWeight.w700,
-                                              ),
-                                            ),
-                                            Text(
-                                              '${p.rooms.length} ${plural(p.rooms.length, 'salle', 'salles')}',
-                                              style: AppText.body(
-                                                10.5,
-                                                color: AppColors.mute,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        tooltip: 'Ajouter une salle',
-                                        onPressed: () =>
-                                            showRoomSheet(context, p),
-                                        icon: const Icon(
-                                          LucideIcons.plus,
-                                          size: 18,
-                                        ),
-                                      ),
-                                      IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        tooltip: 'Modifier le lieu',
-                                        onPressed: () =>
-                                            showPlaceSheet(context, place: p),
-                                        icon: const Icon(
-                                          LucideIcons.pencil,
-                                          size: 17,
-                                        ),
-                                      ),
-                                      IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        tooltip: 'Supprimer le lieu',
-                                        onPressed: () => _deletePlace(p),
-                                        icon: const Icon(
-                                          LucideIcons.trash2,
-                                          size: 17,
-                                          color: AppColors.error,
-                                        ),
-                                      ),
-                                      const Icon(
-                                        LucideIcons.chevronRight,
-                                        size: 18,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const Divider(height: 1, color: AppColors.line),
-                            ],
-                          ),
-                      ],
+                      children: [for (final p in list) _placeRow(context, p)],
                     ),
                 ],
               );
@@ -227,6 +163,237 @@ class _PlacesPageState extends State<PlacesPage> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Ligne d'un lieu. Sur ordinateur elle sélectionne ; ailleurs elle ouvre
+  /// la page du lieu, comme avant.
+  Widget _placeRow(BuildContext context, Place p, {bool selected = false}) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: context.isDesktop
+              ? () => setState(() => _selectedId = p.id)
+              : () => context.push('/places/${p.id}'),
+          child: Container(
+            color: selected ? AppColors.brandSoft : null,
+            padding: EdgeInsets.symmetric(
+              horizontal: context.isDesktop ? 6 : 0,
+              vertical: 8,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.brand,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(LucideIcons.building2, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(12.5, weight: FontWeight.w700),
+                      ),
+                      Text(
+                        '${p.rooms.length} ${plural(p.rooms.length, 'salle', 'salles')}',
+                        style: AppText.body(10.5, color: AppColors.mute),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Ajouter une salle',
+                  onPressed: () => showRoomSheet(context, p),
+                  icon: const Icon(LucideIcons.plus, size: 18),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Modifier le lieu',
+                  onPressed: () => showPlaceSheet(context, place: p),
+                  icon: const Icon(LucideIcons.pencil, size: 17),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Supprimer le lieu',
+                  onPressed: () => _deletePlace(p),
+                  icon: const Icon(
+                    LucideIcons.trash2,
+                    size: 17,
+                    color: AppColors.error,
+                  ),
+                ),
+                if (!context.isDesktop)
+                  const Icon(LucideIcons.chevronRight, size: 18),
+              ],
+            ),
+          ),
+        ),
+        const Divider(height: 1, color: AppColors.line),
+      ],
+    );
+  }
+
+  /// Ordinateur : liste de 380 px à gauche, salles du lieu sélectionné à droite.
+  Widget _masterDetail(BuildContext context, List<Place> list) {
+    final selected = list.firstWhere(
+      (p) => p.id == _selectedId,
+      orElse: () => list.first,
+    );
+    return Row(
+      key: const ValueKey('places-master-detail'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 380,
+          child: Column(
+            children: [
+              for (final p in list)
+                _placeRow(context, p, selected: p.id == selected.id),
+            ],
+          ),
+        ),
+        const SizedBox(width: 20),
+        Expanded(
+          child: Column(
+            key: const ValueKey('places-detail-pane'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      selected.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.body(15, weight: FontWeight.w700),
+                    ),
+                  ),
+                  FxIconButton(
+                    icon: 'edit',
+                    tooltip: 'Modifier le lieu',
+                    onPressed: () => showPlaceSheet(context, place: selected),
+                  ),
+                  const SizedBox(width: 6),
+                  FxIconButton(
+                    icon: 'plus',
+                    dark: true,
+                    tooltip: 'Ajouter une salle',
+                    onPressed: () => showRoomSheet(context, selected),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              SubText(
+                '${selected.kind} · ${selected.rooms.length} ${plural(selected.rooms.length, 'salle', 'salles')} ou endroits',
+              ),
+              const SizedBox(height: 12),
+              if (selected.rooms.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Text(
+                    'Aucune salle. Ajoutez la première.',
+                    style: AppText.body(14, color: AppColors.mute),
+                  ),
+                )
+              else
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Column(
+                    children: [
+                      for (final (i, r) in selected.rooms.indexed) ...[
+                        if (i > 0)
+                          const Divider(height: 1, color: AppColors.line),
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppColors.brandSoft,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Center(
+                                  child: AppIcon('door', size: 19),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      r.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.body(
+                                        14.5,
+                                        weight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      r.kind,
+                                      style: AppText.body(
+                                        12.5,
+                                        color: AppColors.ink2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              FxIconButton(
+                                icon: 'edit',
+                                size: 36,
+                                tooltip: 'Modifier ${r.name}',
+                                onPressed: () =>
+                                    showRoomSheet(context, selected, room: r),
+                              ),
+                              const SizedBox(width: 4),
+                              FxIconButton(
+                                icon: 'trash',
+                                size: 36,
+                                tooltip: 'Supprimer ${r.name}',
+                                onPressed: () => _deleteRoom(selected, r),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 16),
+              FxButton(
+                label: 'Supprimer ce lieu',
+                icon: 'trash',
+                style: FxButtonStyle.ghost,
+                expand: true,
+                onPressed: () => _deletePlace(selected),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
