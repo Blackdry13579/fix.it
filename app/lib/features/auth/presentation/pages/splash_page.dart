@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../profile/presentation/cubit/settings_cubit.dart';
@@ -44,73 +45,84 @@ class _SplashPageState extends State<SplashPage> {
     body: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _go,
-      child: Stack(
-        children: [
-          const Positioned.fill(child: _ToolPattern()),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 1200),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, child) => Opacity(
-                      opacity: value,
-                      child: Transform.scale(
-                        scale: .9 + .1 * value,
-                        child: child,
-                      ),
-                    ),
-                    child: SizedBox(
-                      width: (MediaQuery.sizeOf(context).width * .38).clamp(
-                        130,
-                        190,
-                      ),
-                      child: SvgPicture.string(_logo),
+      child: context.isDesktop
+          ? Row(
+              key: const ValueKey('splash-desktop'),
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 48),
+                      child: _content(context),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  Text.rich(
-                    TextSpan(
-                      style: AppText.body(15, weight: FontWeight.w700),
-                      children: const [
-                        TextSpan(text: 'Signalez une panne. '),
-                        TextSpan(
-                          text: 'On la répare.',
-                          style: TextStyle(color: AppColors.brand),
-                        ),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
+                ),
+                const Expanded(child: _ToolPattern()),
+              ],
+            )
+          : Stack(
+              children: [
+                const Positioned.fill(child: _ToolPattern()),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: _content(context),
                   ),
-                  const SizedBox(height: 32),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: SizedBox(
-                      width: 170,
-                      height: 7,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: const Duration(milliseconds: 3800),
-                        builder: (context, value, _) => LinearProgressIndicator(
-                          value: value,
-                          minHeight: 7,
-                          backgroundColor: const Color(0xffe8e8e8),
-                          color: AppColors.brand,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
+    ),
+  );
+
+  Widget _content(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 1200),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.scale(scale: .9 + .1 * value, child: child),
+        ),
+        child: SizedBox(
+          width: (MediaQuery.sizeOf(context).width * .38).clamp(130, 190),
+          child: SvgPicture.string(_logo),
+        ),
+      ),
+      const SizedBox(height: 20),
+      Text.rich(
+        TextSpan(
+          style: AppText.body(15, weight: FontWeight.w700),
+          children: const [
+            TextSpan(text: 'Signalez une panne. '),
+            TextSpan(
+              text: 'On la répare.',
+              style: TextStyle(color: AppColors.brand),
+            ),
+          ],
+        ),
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 32),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(9),
+        child: SizedBox(
+          width: 170,
+          height: 7,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 3800),
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 7,
+              backgroundColor: const Color(0xffe8e8e8),
+              color: AppColors.brand,
             ),
           ),
-        ],
+        ),
       ),
-    ),
+    ],
   );
 }
 
